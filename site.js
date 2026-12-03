@@ -2,12 +2,12 @@
   const languageOptions = document.querySelectorAll('.language-option');
   const languageMenu = document.querySelector('.language-menu');
   const search = document.getElementById('paper-search');
-  const paperType = document.getElementById('paper-type');
   const newsFilters = document.querySelector('.news-filters');
   const root = document.documentElement;
   const chinese = root.lang.startsWith('zh');
   const theme = document.querySelector('.theme-toggle');
   const params = new URLSearchParams(location.search);
+  let paperType = 'all';
 
   for (const trigger of document.querySelectorAll('[data-contact-dialog]')) {
     const dialog = document.getElementById(trigger.dataset.contactDialog);
@@ -65,7 +65,7 @@
   }
   function updateLanguageLinks() {
     const selectedNewsType = newsFilters?.querySelector('[aria-pressed="true"]')?.dataset.newsCategory;
-    const selectedType = paperType?.value ?? selectedNewsType;
+    const selectedType = search ? paperType : selectedNewsType;
     for (const option of languageOptions) {
       const alternate = new URL(option.href);
       alternate.hash = location.hash;
@@ -106,22 +106,23 @@
   } else {
     updateLanguageLinks();
   }
-  if (!search) return;
+  const paperControls = [...document.querySelectorAll('[data-paper-filter]')];
+  if (!search || !paperControls.length) return;
   const groups = [...document.querySelectorAll('.pub-group')];
   const rows = [...document.querySelectorAll('.pub-row')];
   const count = document.getElementById('paper-count');
   const empty = document.getElementById('paper-empty');
-  search.closest('.paper-tools').hidden = false;
+  const acceptedFilters = document.querySelector('.paper-subfilters');
+  const acceptedTypes = new Set([...acceptedFilters.querySelectorAll('[data-paper-filter]')].map(button => button.dataset.paperFilter));
   search.value = params.get('q') || '';
   const initialType = params.get('type');
-  if ([...paperType.options].some(option => option.value === initialType)) paperType.value = initialType;
 
   function applySearch() {
     const tokens = search.value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
     const works = new Set();
     for (const row of rows) {
       const haystack = row.dataset.paper.toLocaleLowerCase();
-      const kindMatches = ['all', row.dataset.kind, row.dataset.category].includes(paperType.value);
+      const kindMatches = ['all', row.dataset.kind, row.dataset.category].includes(paperType);
       row.hidden = !kindMatches || !tokens.every(token => haystack.includes(token));
       if (!row.hidden) works.add(row.dataset.work);
     }
@@ -135,7 +136,23 @@
     empty.hidden = visible > 0;
     updateLanguageLinks();
   }
+
+  function selectPaperType(type) {
+    paperType = type;
+    const hasVenueType = acceptedTypes.has(type);
+    acceptedFilters.hidden = type !== 'published' && !hasVenueType;
+    for (const button of paperControls) {
+      const filter = button.dataset.paperFilter;
+      button.setAttribute('aria-pressed', String(filter === type || (filter === 'published' && hasVenueType)));
+    }
+    applySearch();
+  }
+
+  for (const button of paperControls) {
+    button.disabled = false;
+    button.addEventListener('click', () => selectPaperType(button.dataset.paperFilter));
+  }
   search.addEventListener('input', applySearch);
-  paperType.addEventListener('change', applySearch);
-  applySearch();
+  selectPaperType(paperControls.some(button => button.dataset.paperFilter === initialType) ? initialType : 'all');
+  search.closest('.paper-tools').hidden = false;
 })();
