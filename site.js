@@ -2,12 +2,13 @@
   const languageOptions = document.querySelectorAll('.language-option');
   const languageMenu = document.querySelector('.language-menu');
   const search = document.getElementById('paper-search');
-  const newsFilters = document.querySelector('.news-filters');
+  const sectionFilters = document.querySelector('.news-filters, .experience-filters');
   const root = document.documentElement;
   const chinese = root.lang.startsWith('zh');
   const theme = document.querySelector('.theme-toggle');
   const params = new URLSearchParams(location.search);
   let paperType = 'all';
+  let sectionType = 'all';
 
   for (const trigger of document.querySelectorAll('[data-contact-dialog]')) {
     const dialog = document.getElementById(trigger.dataset.contactDialog);
@@ -64,11 +65,11 @@
     syncTheme();
   }
   function updateLanguageLinks() {
-    const selectedNewsType = newsFilters?.querySelector('[aria-pressed="true"]')?.dataset.newsCategory;
-    const selectedType = search ? paperType : selectedNewsType;
+    const selectedType = search ? paperType : sectionType;
     for (const option of languageOptions) {
       const alternate = new URL(option.href);
-      alternate.hash = location.hash;
+      const hiddenSection = document.getElementById(location.hash.slice(1))?.closest('#experience-sections > [hidden]');
+      alternate.hash = hiddenSection ? '' : location.hash;
       if (search && search.value.trim()) alternate.searchParams.set('q', search.value.trim());
       else alternate.searchParams.delete('q');
       if (selectedType && selectedType !== 'all') alternate.searchParams.set('type', selectedType);
@@ -77,32 +78,41 @@
     }
   }
   window.addEventListener('hashchange', updateLanguageLinks);
-  if (newsFilters) {
-    const controls = [...newsFilters.querySelectorAll('.news-filter')];
-    const entries = document.querySelectorAll('#news-list > li');
-    const status = document.getElementById('news-filter-status');
+  if (sectionFilters) {
+    const isNews = sectionFilters.classList.contains('news-filters');
+    const filterKey = isNews ? 'newsCategory' : 'experienceFilter';
+    const controls = [...sectionFilters.querySelectorAll('.category-pill')];
+    const entries = document.getElementById(controls[0].getAttribute('aria-controls')).children;
+    const status = document.getElementById(isNews ? 'news-filter-status' : 'experience-filter-status');
 
-    function filterNews(category) {
+    function filterSections(selected) {
+      sectionType = selected.dataset[filterKey];
       let visible = 0;
       for (const entry of entries) {
-        entry.hidden = category !== 'all' && entry.dataset.newsCategory !== category;
+        const category = isNews ? entry.dataset.newsCategory : entry.id;
+        entry.hidden = sectionType !== 'all' && category !== sectionType;
         if (!entry.hidden) visible++;
       }
       for (const control of controls) {
-        control.setAttribute('aria-pressed', String(control.dataset.newsCategory === category));
+        control.setAttribute('aria-pressed', String(control === selected));
       }
-      if (chinese) status.textContent = `${root.lang === 'zh-HK' ? '顯示' : '显示'} ${visible} ${root.lang === 'zh-HK' ? '則動態' : '条动态'}`;
-      else status.textContent = `${visible} ${visible === 1 ? 'update' : 'updates'} shown`;
+      if (isNews) {
+        if (chinese) status.textContent = `${root.lang === 'zh-HK' ? '顯示' : '显示'} ${visible} ${root.lang === 'zh-HK' ? '則動態' : '条动态'}`;
+        else status.textContent = `${visible} ${visible === 1 ? 'update' : 'updates'} shown`;
+      } else {
+        const label = selected.textContent.trim();
+        status.textContent = chinese ? `${root.lang === 'zh-HK' ? '顯示' : '显示'}${label}` : `Showing ${label.toLowerCase()}`;
+      }
       updateLanguageLinks();
     }
 
     const requested = params.get('type');
-    const initial = controls.some(control => control.dataset.newsCategory === requested) ? requested : 'all';
+    const initial = controls.find(control => control.dataset[filterKey] === requested) ?? controls[0];
     for (const control of controls) {
-      control.addEventListener('click', () => filterNews(control.dataset.newsCategory));
+      control.addEventListener('click', () => filterSections(control));
     }
-    filterNews(initial);
-    newsFilters.hidden = false;
+    filterSections(initial);
+    sectionFilters.hidden = false;
   } else {
     updateLanguageLinks();
   }
