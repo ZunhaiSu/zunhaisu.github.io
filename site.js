@@ -3,9 +3,11 @@
   const languageMenu = document.querySelector('.language-menu');
   const search = document.getElementById('paper-search');
   const paperType = document.getElementById('paper-type');
+  const newsFilters = document.querySelector('.news-filters');
   const root = document.documentElement;
   const chinese = root.lang.startsWith('zh');
   const theme = document.querySelector('.theme-toggle');
+  const params = new URLSearchParams(location.search);
 
   for (const trigger of document.querySelectorAll('[data-contact-dialog]')) {
     const dialog = document.getElementById(trigger.dataset.contactDialog);
@@ -62,25 +64,54 @@
     syncTheme();
   }
   function updateLanguageLinks() {
+    const selectedNewsType = newsFilters?.querySelector('[aria-pressed="true"]')?.dataset.newsCategory;
+    const selectedType = paperType?.value ?? selectedNewsType;
     for (const option of languageOptions) {
       const alternate = new URL(option.href);
       alternate.hash = location.hash;
       if (search && search.value.trim()) alternate.searchParams.set('q', search.value.trim());
       else alternate.searchParams.delete('q');
-      if (paperType && paperType.value !== 'all') alternate.searchParams.set('type', paperType.value);
+      if (selectedType && selectedType !== 'all') alternate.searchParams.set('type', selectedType);
       else alternate.searchParams.delete('type');
       option.href = alternate.href;
     }
   }
   window.addEventListener('hashchange', updateLanguageLinks);
-  updateLanguageLinks();
+  if (newsFilters) {
+    const controls = [...newsFilters.querySelectorAll('.news-filter')];
+    const entries = document.querySelectorAll('#news-list > li');
+    const status = document.getElementById('news-filter-status');
+
+    function filterNews(category) {
+      let visible = 0;
+      for (const entry of entries) {
+        entry.hidden = category !== 'all' && entry.dataset.newsCategory !== category;
+        if (!entry.hidden) visible++;
+      }
+      for (const control of controls) {
+        control.setAttribute('aria-pressed', String(control.dataset.newsCategory === category));
+      }
+      if (chinese) status.textContent = `${root.lang === 'zh-HK' ? '顯示' : '显示'} ${visible} ${root.lang === 'zh-HK' ? '則動態' : '条动态'}`;
+      else status.textContent = `${visible} ${visible === 1 ? 'update' : 'updates'} shown`;
+      updateLanguageLinks();
+    }
+
+    const requested = params.get('type');
+    const initial = controls.some(control => control.dataset.newsCategory === requested) ? requested : 'all';
+    for (const control of controls) {
+      control.addEventListener('click', () => filterNews(control.dataset.newsCategory));
+    }
+    filterNews(initial);
+    newsFilters.hidden = false;
+  } else {
+    updateLanguageLinks();
+  }
   if (!search) return;
   const groups = [...document.querySelectorAll('.pub-group')];
   const rows = [...document.querySelectorAll('.pub-row')];
   const count = document.getElementById('paper-count');
   const empty = document.getElementById('paper-empty');
   search.closest('.paper-tools').hidden = false;
-  const params = new URLSearchParams(location.search);
   search.value = params.get('q') || '';
   const initialType = params.get('type');
   if ([...paperType.options].some(option => option.value === initialType)) paperType.value = initialType;
