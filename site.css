@@ -110,11 +110,11 @@ strong { font-weight: 670; }
 .news-archive { border-block-start: 1px solid var(--line); padding-block: 22px 56px; max-width: 780px; }
 .news-list li { grid-template-columns: 96px max-content minmax(0, 1fr); gap: 5px 13px; }
 .news-list li[hidden], .category-filters[hidden], #experience-sections > [hidden] { display: none; }
-.news-archive, .page-publications, .page-experience { --category-tone: light-dark(#435862, #c3d2da); }
+.page-news, .page-publications, .page-experience { --category-tone: light-dark(#435862, #c3d2da); }
 :is([data-news-category="event"], [data-paper-filter="conference-papers"], [data-experience-filter="education"]) { --category-tone: light-dark(#315c76, #b4d2e9); }
-:is([data-news-category="paper"], [data-paper-filter="preprints"], [data-paper-filter="journal-articles"], [data-experience-filter="academic-research"]) { --category-tone: light-dark(#675476, #d7c6e7); }
-:is([data-news-category="project"], [data-paper-filter="published"], [data-experience-filter="internships"]) { --category-tone: light-dark(#365f56, #b4d8ca); }
-:is([data-paper-filter="technical-reports"], [data-experience-filter="honors"]) { --category-tone: light-dark(#785944, #e2c2a8); }
+:is([data-news-category="paper"], [data-paper-filter="preprints"], [data-paper-type="preprints"], [data-paper-filter="journal-articles"], [data-experience-filter="academic-research"]) { --category-tone: light-dark(#675476, #d7c6e7); }
+:is([data-news-category="project"], [data-paper-filter="published"], [data-paper-type="published"], [data-experience-filter="internships"]) { --category-tone: light-dark(#365f56, #b4d8ca); }
+:is([data-paper-filter="technical-reports"], [data-paper-type="technical-reports"], [data-experience-filter="honors"]) { --category-tone: light-dark(#785944, #e2c2a8); }
 [data-experience-filter="service"] { --category-tone: light-dark(#416269, #b6d5da); }
 .news-category {
   color: var(--category-tone);
@@ -268,6 +268,11 @@ html:lang(zh) .page-research .page-head p { max-width: 45em; }
 .page-publications .page-head > p { max-width: 76ch; }
 .page-publications .page-head a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .pub-note { margin-block: 10px 32px; color: var(--muted); font-size: var(--text-label); }
+.pub-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 23px; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--control) 58%, var(--paper)); }
+.pub-stats li { display: grid; justify-items: center; align-content: center; gap: 5px; min-width: 0; padding: 16px 8px 15px; color: var(--category-tone); text-align: center; line-height: 1.35; }
+.pub-stats li + li { border-inline-start: 1px solid var(--line); }
+.pub-stats strong { font: 600 clamp(1.6rem, 3vw, 2.25rem)/1 var(--serif-latin); }
+.pub-stats span { font-size: var(--text-label); font-weight: 630; }
 .paper-tools { display: flex; gap: 12px 17px; align-items: center; flex-wrap: wrap; padding: 15px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .paper-tools[hidden], .paper-subfilters[hidden] { display: none; }
 .paper-subfilters { display: flex; flex-wrap: wrap; gap: 7px 9px; }
@@ -359,6 +364,9 @@ html:lang(zh) .band-title, html:lang(zh) .page-head h1 { letter-spacing: .008em;
   .news-list li { grid-template-columns: max-content 1fr; gap: 6px 10px; }
   .news-list .news-category { justify-self: start; }
   .news-list li p { grid-column: 1 / -1; }
+  .pub-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pub-stats li:nth-child(3) { border-inline-start: 0; }
+  .pub-stats li:nth-child(n+3) { border-block-start: 1px solid var(--line); }
   .pub-links a { min-height: 36px; }
 }
 @media (max-width: 440px) {

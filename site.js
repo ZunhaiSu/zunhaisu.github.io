@@ -164,5 +164,7 @@
   }
   search.addEventListener('input', applySearch);
   selectPaperType(paperControls.some(button => button.dataset.paperFilter === initialType) ? initialType : 'all');
+  const publicationFilters = document.querySelector('.publication-filters');
+  if (publicationFilters) publicationFilters.hidden = false;
   search.closest('.paper-tools').hidden = false;
 })();
