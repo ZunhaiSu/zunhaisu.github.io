@@ -87,6 +87,22 @@ strong { font-weight: 670; }
 .hero-contacts .profile-icon, .hero-contacts .mail-icon { flex: none; width: 18px; text-align: center; }
 .hero-contacts .profile-icon { height: 18px; }
 .hero-contacts a:hover .profile-label { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.hero-contacts a:has(.citation-badge) { gap: 7px; }
+.citation-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 2px 6px;
+  border: 1px solid var(--field-border);
+  border-radius: 999px;
+  background: var(--wash);
+  color: var(--accent);
+  font-size: .6875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.citation-badge strong { font-weight: 720; }
+.hero-contacts a:hover .citation-badge { border-color: var(--accent); }
 .text-link, .out { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; }
 .text-link:hover, .out:hover { text-decoration: underline; text-underline-offset: 4px; }
 .jump { font-size: .9em; line-height: 1; }
@@ -451,8 +467,11 @@ html:lang(zh) .band-title, html:lang(zh) .page-head h1 { letter-spacing: .008em;
 }
 .hero-identity { grid-area: identity; min-width: 0; }
 .hero-bio { grid-area: bio; min-width: 0; }
-.hero-side { grid-area: portrait; width: min(100%, 210px); justify-self: center; }
+.hero-side { grid-area: portrait; width: min(100%, 210px); justify-self: center; display: grid; grid-template-columns: minmax(0, 1fr); }
 .hero-side > .portrait { width: 100%; }
+@media (min-width: 901px) {
+  .hero-side > .hero-contacts { width: max-content; min-width: 100%; justify-self: center; }
+}
 .name-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px 20px; margin-block-start: 4px; }
 .hero h1 { margin: 0; font-size: clamp(2.95rem, 6.2vw, 4.95rem); }
 html:lang(zh) .hero { --hero-name-size: clamp(2.8rem, 6.2vw, 5.05rem); }
@@ -567,6 +586,15 @@ html:lang(zh) .band-location { word-break: keep-all; }
 }
 @media (max-width: 760px) {
   .hero-contacts a { min-height: 42px; }
+}
+@media (max-width: 440px) {
+  .hero-contacts a:has(.citation-badge) {
+    display: grid;
+    grid-template-columns: 18px max-content;
+    align-content: center;
+    gap: 2px 9px;
+  }
+  .citation-badge { grid-column: 2; justify-self: start; }
 }
 @media (min-width: 561px) {
   .nav .nav-short { display: none; }
